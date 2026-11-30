@@ -42,6 +42,7 @@
   .btn-danger:hover { background: var(--danger); color: #fff; }
   .btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
   .btn-outline:hover { background: var(--bg-color); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
 
   .card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
   .mb-6 { margin-bottom: 24px; }
@@ -55,11 +56,13 @@
   input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
 
   .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
+  .toolbar-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .chart-wrap { position: relative; height: 320px; width: 100%; }
   .stat-text { margin-top: 16px; font-size: 14px; color: var(--text-muted); }
   .stat-text b { color: var(--text-main); }
 
-  .list { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; padding-right: 4px; }
+  .list { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; padding-right: 4px; transition: all 0.3s; }
+  .list.collapsed { display: none; } /* Class untuk menyembunyikan riwayat */
   .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg-color); border-radius: 8px; font-size: 14px; gap: 8px; }
   .list-date { color: var(--text-muted); font-weight: 500; flex: 1; }
   .list-amount { font-weight: 700; color: var(--text-main); }
@@ -72,6 +75,9 @@
   .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 24px; font-size: 14px; font-weight: 500; }
   .alert-success { background: var(--success-bg); color: var(--success-text); }
   .alert-error { background: var(--danger-bg); color: var(--danger); }
+  
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .card-header h3 { font-size: 16px; font-weight: 600; margin: 0; }
 </style>
 </head>
 <body>
@@ -96,6 +102,7 @@
     <div class="alert alert-error">{{ session('error') }}</div>
   @endif
 
+  <!-- Form Input Omset -->
   <div class="card mb-6">
     <form method="POST" action="{{ route('omset.store') }}" class="form-row">
       @csrf
@@ -114,27 +121,41 @@
     </form>
   </div>
 
+  <!-- Area Grafik & Ekspor -->
   <div class="card mb-6">
     <div class="toolbar">
-      <form method="GET" action="{{ route('omset.index') }}" style="display: flex; align-items: center; gap: 8px;">
-        <label style="font-size: 14px; font-weight: 600; color: var(--text-muted);">Periode:</label>
+      <!-- Filter Tampilan Grafik -->
+      <form method="GET" action="{{ route('omset.index') }}" class="toolbar-group">
+        <label style="font-size: 14px; font-weight: 600; color: var(--text-muted);">Tampilan Grafik:</label>
         <select name="range" onchange="this.form.submit()" style="width: auto; padding: 8px 12px;">
           @foreach(['7'=>'7 Hari Terakhir','30'=>'30 Hari Terakhir','90'=>'90 Hari Terakhir','all'=>'Semua Data'] as $v => $lbl)
             <option value="{{ $v }}" @selected($range == $v)>{{ $lbl }}</option>
           @endforeach
         </select>
       </form>
-      <button class="btn btn-outline" id="downloadBtn" type="button">⬇️ Download PDF Profesional</button>
+
+      <!-- Filter Tanggal untuk PDF -->
+      <div class="toolbar-group" style="background: var(--bg-color); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+        <span style="font-size: 12px; font-weight: 600; color: var(--text-muted);">Ekspor PDF:</span>
+        <input type="date" id="pdfStartDate" style="width: auto; padding: 6px 10px; font-size: 13px;" title="Dari Tanggal">
+        <span style="color: var(--text-muted);">-</span>
+        <input type="date" id="pdfEndDate" style="width: auto; padding: 6px 10px; font-size: 13px;" title="Sampai Tanggal">
+        <button class="btn btn-outline btn-sm" id="downloadBtn" type="button">⬇️ Download</button>
+      </div>
     </div>
     <div class="chart-wrap"><canvas id="myChart"></canvas></div>
     <div class="stat-text" id="stat"></div>
   </div>
 
+  <!-- Grid 3 Kolom -->
   <div class="grid-3">
-    <!-- Riwayat Data -->
+    <!-- Riwayat Data (Dengan Fitur Hide/Show) -->
     <div class="card">
-      <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">Riwayat Omset</h3>
-      <div class="list">
+      <div class="card-header">
+        <h3>Riwayat Omset</h3>
+        <button type="button" id="toggleHistoryBtn" class="btn btn-outline btn-sm">Sembunyikan</button>
+      </div>
+      <div class="list" id="historyList">
         @if($entries->isEmpty())
           <div style="text-align: center; color: var(--text-muted); font-size: 14px; padding: 20px;">Belum ada data.</div>
         @else
@@ -154,7 +175,7 @@
 
     <!-- Tambah Akun Baru -->
     <div class="card">
-      <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">➕ Tambah Akun</h3>
+      <div class="card-header"><h3>➕ Tambah Akun</h3></div>
       <form method="POST" action="{{ route('users.store') }}">
         @csrf
         <div class="form-group mb-4">
@@ -182,7 +203,7 @@
 
     <!-- Daftar Akun Terdaftar -->
     <div class="card">
-      <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">👥 Akun Terdaftar</h3>
+      <div class="card-header"><h3>👥 Akun Terdaftar</h3></div>
       <div class="list" style="max-height: 350px;">
         @foreach($users as $u)
           <div class="user-item">
@@ -210,21 +231,35 @@
   const chartEl = document.getElementById('myChart');
   const statEl = document.getElementById('stat');
   
-  // Ambil data rentang tanggal untuk PDF
-  const startDateRaw = entries.length > 0 ? entries[0].date : null;
-  const endDateRaw = entries.length > 0 ? entries[entries.length - 1].date : null;
+  // --- 1. LOGIKA UNTUK RIWAYAT SEMBUNYI/TAMPIL ---
+  const toggleBtn = document.getElementById('toggleHistoryBtn');
+  const historyList = document.getElementById('historyList');
   
-  let dateRangeStr = '-';
-  if (startDateRaw && endDateRaw) {
-      const formatDate = (dateStr) => {
-          const d = new Date(dateStr + 'T00:00:00');
-          return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-      };
-      dateRangeStr = startDateRaw === endDateRaw 
-          ? formatDate(startDateRaw) 
-          : `${formatDate(startDateRaw)} s/d ${formatDate(endDateRaw)}`;
+  toggleBtn.addEventListener('click', () => {
+      historyList.classList.toggle('collapsed');
+      if (historyList.classList.contains('collapsed')) {
+          toggleBtn.textContent = 'Tampilkan';
+      } else {
+          toggleBtn.textContent = 'Sembunyikan';
+      }
+  });
+
+  // --- 2. LOGIKA UNTUK SET DEFAULT TANGGAL PDF ---
+  const pdfStartInput = document.getElementById('pdfStartDate');
+  const pdfEndInput = document.getElementById('pdfEndDate');
+  
+  if (entries.length > 0) {
+      // Set default tanggal mulai dari data paling awal, dan tanggal akhir dari data paling akhir
+      pdfStartInput.value = entries[0].date;
+      pdfEndInput.value = entries[entries.length - 1].date;
+  } else {
+      // Jika belum ada data, set ke hari ini
+      const today = new Date().toISOString().split('T')[0];
+      pdfStartInput.value = today;
+      pdfEndInput.value = today;
   }
 
+  // --- 3. LOGIKA CHART UTAMA ---
   const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
   const textColor = isDark ? '#94a3b8' : '#64748b';
   const gridColor = isDark ? '#334155' : '#e2e8f0';
@@ -258,66 +293,88 @@
     }
   });
 
-  // --- FITUR DOWNLOAD PDF PROFESIONAL ---
+  // --- 4. LOGIKA DOWNLOAD PDF DENGAN FILTER TANGGAL KUSTOM ---
   document.getElementById('downloadBtn').onclick = () => {
-    if (!entries.length) { alert('Tidak ada data untuk diunduh.'); return; }
+    const startDateStr = pdfStartInput.value;
+    const endDateStr = pdfEndInput.value;
+
+    if (!startDateStr || !endDateStr) {
+        alert('Silakan pilih rentang tanggal mulai dan sampai.'); return;
+    }
+
+    // Filter data berdasarkan input tanggal
+    const filteredEntries = entries.filter(e => e.date >= startDateStr && e.date <= endDateStr);
+
+    if (!filteredEntries.length) { 
+        alert('Tidak ada data pada rentang tanggal tersebut.'); return; 
+    }
+
+    // Hitung ulang total dan rata-rata berdasarkan filter
+    const fValues = filteredEntries.map(e => e.omset);
+    const fTotal = fValues.reduce((a,b) => a+b, 0);
+    const fAvg = fValues.length ? fTotal / fValues.length : 0;
+
+    // Format tanggal untuk teks PDF
+    const formatDate = (dateStr) => {
+        const d = new Date(dateStr + 'T00:00:00');
+        return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    };
+    const dateRangeStr = startDateStr === endDateStr ? formatDate(startDateStr) : `${formatDate(startDateStr)} s/d ${formatDate(endDateStr)}`;
 
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF('p', 'mm', 'a4');
     const pageWidth = doc.internal.pageSize.getWidth();
 
     // 1. Header Laporan
-    doc.setFillColor(79, 70, 229); // Warna Indigo
+    doc.setFillColor(79, 70, 229);
     doc.rect(0, 0, pageWidth, 35, 'F');
-    
     doc.setTextColor(255, 255, 255);
-    doc.setFontSize(20);
-    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(20); doc.setFont('helvetica', 'bold');
     doc.text('Laporan Omset Harian', 14, 18);
-    
-    doc.setFontSize(10);
-    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10); doc.setFont('helvetica', 'normal');
     doc.text('Tracker Omset - ' + '{{ Auth::user()->name }}', 14, 26);
 
-    // 2. Info Periode & Waktu (DIPERBARUI DENGAN RENTANG TANGGAL)
+    // 2. Info Periode Kustom & Waktu
     doc.setTextColor(100, 100, 100);
     doc.setFontSize(10);
-    
-    // Menampilkan: "Periode: 30 Hari Terakhir (01 Nov 2026 s/d 30 Nov 2026)"
-    const rangeText = "{{ $range === 'all' ? 'Semua Data' : $range . ' Hari Terakhir' }}";
-    doc.text(`Periode: ${rangeText} (${dateRangeStr})`, 14, 45);
-    
+    doc.text(`Periode Laporan: ${dateRangeStr}`, 14, 45);
     doc.text(`Dicetak pada: ${new Date().toLocaleString('id-ID')}`, pageWidth - 14, 45, { align: 'right' });
 
     // 3. Ringkasan (Summary Boxes)
     doc.setDrawColor(200, 200, 200);
     doc.setFillColor(248, 250, 252);
     doc.roundedRect(14, 52, pageWidth - 28, 20, 3, 3, 'FD');
-    
     doc.setTextColor(0, 0, 0);
     doc.setFontSize(10);
+    
     doc.text('Total Pendapatan:', 20, 60);
-    doc.setFont('helvetica', 'bold');
-    doc.text(rupiah(total), 20, 66);
-
+    doc.setFont('helvetica', 'bold'); doc.text(rupiah(fTotal), 20, 66);
     doc.setFont('helvetica', 'normal');
+
     doc.text('Rata-rata Harian:', 85, 60);
-    doc.setFont('helvetica', 'bold');
-    doc.text(rupiah(Math.round(avg)), 85, 66);
-
+    doc.setFont('helvetica', 'bold'); doc.text(rupiah(Math.round(fAvg)), 85, 66);
     doc.setFont('helvetica', 'normal');
-    doc.text('Jumlah Hari:', 150, 60);
-    doc.setFont('helvetica', 'bold');
-    doc.text(`${entries.length} Hari`, 150, 66);
 
-    // 4. Gambar Grafik
-    const imgData = chart.toBase64Image();
+    doc.text('Jumlah Hari:', 150, 60);
+    doc.setFont('helvetica', 'bold'); doc.text(`${filteredEntries.length} Hari`, 150, 66);
+
+    // 4. Gambar Grafik (Membuat chart sementara untuk PDF agar sesuai filter)
+    const tempCanvas = document.createElement('canvas');
+    new Chart(tempCanvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: filteredEntries.map(e => new Date(e.date + 'T00:00:00').toLocaleDateString('id-ID', { day:'2-digit', month:'short' })),
+            datasets: [{ label: 'Omset', data: fValues, backgroundColor: '#4f46e5', borderRadius: 6, maxBarThickness: 40 }]
+        },
+        options: { responsive: false, animation: false, plugins: { legend: { display: false } } }
+    });
+    const imgData = tempCanvas.toDataURL('image/png');
     const imgW = pageWidth - 28;
-    const imgH = imgW * (chart.canvas.height / chart.canvas.width);
+    const imgH = imgW * (tempCanvas.height / tempCanvas.width);
     doc.addImage(imgData, 'PNG', 14, 80, imgW, imgH);
 
     // 5. Tabel Data
-    const body = entries.map(e => [
+    const body = filteredEntries.map(e => [
       new Date(e.date + 'T00:00:00').toLocaleDateString('id-ID', { day:'2-digit', month:'long', year:'numeric' }),
       rupiah(e.omset)
     ]);
@@ -326,25 +383,21 @@
       startY: 80 + imgH + 10,
       head: [['Tanggal', 'Omset']],
       body: body,
-      foot: [['TOTAL', rupiah(total)]],
+      foot: [['TOTAL', rupiah(fTotal)]],
       theme: 'grid',
       headStyles: { fillColor: [79, 70, 229], textColor: 255, fontStyle: 'bold', halign: 'center' },
       footStyles: { fillColor: [235, 235, 250], textColor: [0,0,0], fontStyle: 'bold' },
-      columnStyles: { 
-        0: { halign: 'center' },
-        1: { halign: 'right' } 
-      },
+      columnStyles: { 0: { halign: 'center' }, 1: { halign: 'right' } },
       styles: { fontSize: 10, cellPadding: 4 },
       margin: { left: 14, right: 14 },
       didDrawPage: function (data) {
-        // Footer Halaman
         doc.setFontSize(8);
         doc.setTextColor(150);
         doc.text('Dibuat otomatis oleh Aplikasi Tracker Omset', 14, doc.internal.pageSize.getHeight() - 10);
       }
     });
 
-    doc.save('Laporan-Omset-' + new Date().toISOString().slice(0,10) + '.pdf');
+    doc.save(`Laporan-Omset_${startDateStr}_sd_${endDateStr}.pdf`);
   };
 </script>
 </body>
