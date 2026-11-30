@@ -42,8 +42,7 @@
         }
         input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
         
-        .flex-between { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
-        .checkbox-group { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-muted); }
+        .checkbox-group { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-muted); margin-top: 10px; }
         .checkbox-group input { width: 16px; height: 16px; accent-color: var(--primary); }
         
         .btn-primary { 
@@ -54,8 +53,6 @@
         .btn-primary:hover { background: var(--primary-hover); }
         
         .error-msg { color: #ef4444; font-size: 13px; margin-top: 6px; }
-        .forgot-link { color: var(--text-muted); font-size: 14px; text-decoration: none; font-weight: 500; }
-        .forgot-link:hover { color: var(--primary); }
     </style>
 </head>
 <body>
@@ -93,18 +90,10 @@
                 @enderror
             </div>
 
-            <div class="flex-between">
-                <label class="checkbox-group">
-                    <input type="checkbox" name="remember">
-                    Ingat Saya
-                </label>
-                
-                @if (Route::has('password.request'))
-                    <a href="{{ route('password.request') }}" class="forgot-link">
-                        Lupa Password?
-                    </a>
-                @endif
-            </div>
+            <label class="checkbox-group">
+                <input type="checkbox" name="remember">
+                Ingat Saya
+            </label>
 
             <button type="submit" class="btn-primary">
                 LOG IN
