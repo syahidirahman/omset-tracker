@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\OmsetEntry;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class OmsetController extends Controller
 {
@@ -46,7 +48,8 @@ class OmsetController extends Controller
             ->route('omset.index')
             ->with('success', 'Data berhasil dihapus.');
     }
-        public function storeUser(Request $request)
+
+    public function storeUser(Request $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
