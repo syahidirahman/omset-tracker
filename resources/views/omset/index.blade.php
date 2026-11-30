@@ -130,7 +130,6 @@
     <div class="stat-text" id="stat"></div>
   </div>
 
-  <!-- Grid 3 Kolom: Riwayat, Tambah Akun, Daftar Akun -->
   <div class="grid-3">
     <!-- Riwayat Data -->
     <div class="card">
@@ -211,6 +210,21 @@
   const chartEl = document.getElementById('myChart');
   const statEl = document.getElementById('stat');
   
+  // Ambil data rentang tanggal untuk PDF
+  const startDateRaw = entries.length > 0 ? entries[0].date : null;
+  const endDateRaw = entries.length > 0 ? entries[entries.length - 1].date : null;
+  
+  let dateRangeStr = '-';
+  if (startDateRaw && endDateRaw) {
+      const formatDate = (dateStr) => {
+          const d = new Date(dateStr + 'T00:00:00');
+          return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      };
+      dateRangeStr = startDateRaw === endDateRaw 
+          ? formatDate(startDateRaw) 
+          : `${formatDate(startDateRaw)} s/d ${formatDate(endDateRaw)}`;
+  }
+
   const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
   const textColor = isDark ? '#94a3b8' : '#64748b';
   const gridColor = isDark ? '#334155' : '#e2e8f0';
@@ -265,10 +279,14 @@
     doc.setFont('helvetica', 'normal');
     doc.text('Tracker Omset - ' + '{{ Auth::user()->name }}', 14, 26);
 
-    // 2. Info Periode & Waktu
+    // 2. Info Periode & Waktu (DIPERBARUI DENGAN RENTANG TANGGAL)
     doc.setTextColor(100, 100, 100);
     doc.setFontSize(10);
-    doc.text(`Periode: {{ $range === 'all' ? 'Semua Data' : $range . ' Hari Terakhir' }}`, 14, 45);
+    
+    // Menampilkan: "Periode: 30 Hari Terakhir (01 Nov 2026 s/d 30 Nov 2026)"
+    const rangeText = "{{ $range === 'all' ? 'Semua Data' : $range . ' Hari Terakhir' }}";
+    doc.text(`Periode: ${rangeText} (${dateRangeStr})`, 14, 45);
+    
     doc.text(`Dicetak pada: ${new Date().toLocaleString('id-ID')}`, pageWidth - 14, 45, { align: 'right' });
 
     // 3. Ringkasan (Summary Boxes)
