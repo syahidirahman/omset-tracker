@@ -2,14 +2,27 @@
 
 namespace App\Models;
 
+use Database\Factories\OmsetEntryFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class OmsetEntry extends Model
 {
+    /** @use HasFactory<OmsetEntryFactory> */
+    use HasFactory;
+
     protected $fillable = ['date', 'omset'];
 
-    protected $casts = [
-        'date'  => 'date',
-        'omset' => 'decimal:2',
-    ];
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'date' => 'date',
+            'omset' => 'decimal:2',
+        ];
+    }
 }

@@ -1,104 +1,81 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Login - Tracker Omset</title>
-    <style>
-        :root {
-            --bg-color: #f8fafc; --text-main: #0f172a; --text-muted: #64748b;
-            --card-bg: #ffffff; --border-color: #e2e8f0; --primary: #4f46e5;
-            --primary-hover: #4338ca; --input-bg: #ffffff;
-        }
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg-color: #0f172a; --text-main: #f8fafc; --text-muted: #94a3b8;
-                --card-bg: #1e293b; --border-color: #334155; --primary: #6366f1;
-                --primary-hover: #818cf8; --input-bg: #0f172a;
-            }
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { 
-            font-family: 'Inter', system-ui, -apple-system, sans-serif; 
-            background: var(--bg-color); color: var(--text-main); 
-            display: flex; align-items: center; justify-content: center; 
-            min-height: 100vh; padding: 20px;
-        }
-        .login-card { 
-            background: var(--card-bg); border: 1px solid var(--border-color); 
-            border-radius: 16px; padding: 40px; width: 100%; max-width: 400px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        }
-        .login-header { text-align: center; margin-bottom: 30px; }
-        .login-header h1 { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
-        .login-header p { color: var(--text-muted); font-size: 14px; }
-        
-        .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
-        input[type="email"], input[type="password"] { 
-            width: 100%; padding: 12px 16px; border: 1px solid var(--border-color); 
-            border-radius: 8px; font-size: 14px; background: var(--input-bg); 
-            color: var(--text-main); outline: none; transition: border-color 0.2s; 
-        }
-        input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
-        
-        .checkbox-group { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-muted); margin-top: 10px; }
-        .checkbox-group input { width: 16px; height: 16px; accent-color: var(--primary); }
-        
-        .btn-primary { 
-            width: 100%; padding: 12px; background: var(--primary); color: #fff; 
-            border: none; border-radius: 8px; font-size: 15px; font-weight: 600; 
-            cursor: pointer; transition: background 0.2s; margin-top: 24px; 
-        }
-        .btn-primary:hover { background: var(--primary-hover); }
-        
-        .error-msg { color: #ef4444; font-size: 13px; margin-top: 6px; }
-    </style>
-</head>
-<body>
-    <div class="login-card">
-        <div class="login-header">
-            <h1>📊 Tracker Omset</h1>
-            <p>Silakan login untuk mengelola data Anda</p>
+<x-guest-layout title="Masuk">
+    <div class="mb-6">
+        <h1 class="text-xl font-bold tracking-tight text-ink">Masuk ke Buku Kas</h1>
+        <p class="mt-1 text-sm text-ink-secondary">
+            Gunakan akun tim Anda untuk mencatat dan memantau omset harian.
+        </p>
+    </div>
+
+    <x-auth-session-status class="mb-5" :status="session('status')" />
+
+    <form method="POST" action="{{ route('login') }}" class="space-y-4">
+        @csrf
+
+        <div>
+            <x-input-label for="email" value="Alamat Email" />
+            <x-text-input
+                id="email"
+                class="block mt-1.5 w-full text-sm px-3.5 py-2.5"
+                type="email"
+                name="email"
+                :value="old('email')"
+                placeholder="nama@perusahaan.com"
+                required
+                autofocus
+                autocomplete="username"
+            />
+            <x-input-error :messages="$errors->get('email')" class="mt-1.5" />
         </div>
 
-        <!-- Session Status -->
-        @if (session('status'))
-            <div style="color: #166534; background: #f0fdf4; padding: 10px; border-radius: 8px; margin-bottom: 20px; font-size: 14px;">
-                {{ session('status') }}
+        <div x-data="{ showPassword: false }">
+            <x-input-label for="password" value="Password" />
+            <div class="relative mt-1.5">
+                <x-text-input
+                    id="password"
+                    class="block w-full text-sm px-3.5 py-2.5 pr-11"
+                    x-bind:type="showPassword ? 'text' : 'password'"
+                    name="password"
+                    placeholder="Masukkan password"
+                    required
+                    autocomplete="current-password"
+                />
+                <button
+                    type="button"
+                    @click="showPassword = !showPassword"
+                    :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'"
+                    class="absolute inset-y-0 right-0 px-3 flex items-center text-ink-muted hover:text-ink transition"
+                >
+                    <svg x-show="!showPassword" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <svg x-show="showPassword" style="display: none;" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path>
+                        <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path>
+                        <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path>
+                        <path d="m2 2 20 20"></path>
+                    </svg>
+                </button>
             </div>
-        @endif
+            <x-input-error :messages="$errors->get('password')" class="mt-1.5" />
+        </div>
 
-        <form method="POST" action="{{ route('login') }}">
-            @csrf
-
-            <!-- Email -->
-            <div class="form-group">
-                <label for="email">Email Address</label>
-                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username">
-                @error('email')
-                    <div class="error-msg">{{ $message }}</div>
-                @enderror
-            </div>
-
-            <!-- Password -->
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input id="password" type="password" name="password" required autocomplete="current-password">
-                @error('password')
-                    <div class="error-msg">{{ $message }}</div>
-                @enderror
-            </div>
-
-            <label class="checkbox-group">
-                <input type="checkbox" name="remember">
-                Ingat Saya
+        <div class="pt-1">
+            <label for="remember_me" class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                <input
+                    id="remember_me"
+                    type="checkbox"
+                    class="rounded border-line-strong bg-surface text-accent focus:ring-accent/40"
+                    name="remember"
+                >
+                <span class="text-sm text-ink-secondary">Ingat sesi login saya</span>
             </label>
+        </div>
 
-            <button type="submit" class="btn-primary">
-                LOG IN
-            </button>
-        </form>
-    </div>
-</body>
-</html>
+        <div class="pt-2">
+            <x-primary-button class="w-full">
+                Masuk ke Dashboard
+            </x-primary-button>
+        </div>
+    </form>
+</x-guest-layout>

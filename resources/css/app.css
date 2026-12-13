@@ -1,3 +1,63 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    :root {
+        --bg-canvas: 244 242 237;
+        --bg-surface: 255 255 255;
+        --bg-subtle: 250 249 246;
+        --ink-primary: 24 24 27;
+        --ink-secondary: 87 83 78;
+        --ink-muted: 133 128 121;
+        --border-subtle: 228 224 216;
+        --border-strong: 207 201 190;
+        --accent: 15 118 110;
+        --accent-hover: 13 94 88;
+        --accent-soft: 236 253 245;
+        --danger: 190 18 60;
+        --danger-soft: 255 241 242;
+        --warning: 180 83 9;
+        --warning-soft: 255 251 235;
+        color-scheme: light;
+    }
+
+    html.dark {
+        --bg-canvas: 16 18 17;
+        --bg-surface: 24 27 25;
+        --bg-subtle: 32 36 33;
+        --ink-primary: 243 242 238;
+        --ink-secondary: 168 164 155;
+        --ink-muted: 120 116 109;
+        --border-subtle: 43 48 44;
+        --border-strong: 59 66 61;
+        --accent: 20 184 166;
+        --accent-hover: 45 212 191;
+        --accent-soft: 19 46 42;
+        --danger: 251 113 133;
+        --danger-soft: 56 21 30;
+        --warning: 245 158 11;
+        --warning-soft: 51 36 14;
+        color-scheme: dark;
+    }
+
+    body {
+        @apply bg-canvas text-ink antialiased selection:bg-accent/15 selection:text-accent;
+    }
+}
+
+@layer utilities {
+    .ledger-scroll::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    .ledger-scroll::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .ledger-scroll::-webkit-scrollbar-thumb {
+        background-color: rgb(var(--border-strong));
+        border-radius: 9999px;
+    }
+}
